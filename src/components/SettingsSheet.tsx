@@ -82,8 +82,24 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
   useEffect(() => {
-    if (!open) return;
-    isPlatformBiometricsAvailable().then(setBioAvailable);
+    if (open) {
+      isPlatformBiometricsAvailable().then(setBioAvailable);
+    } else {
+      setShowPinForm(false);
+      setOldPin('');
+      setNewPin('');
+      setConfirmNewPin('');
+      setPinStatus(null);
+      setShowExportPin(false);
+      setExportPin('');
+      setExportError(null);
+      setImportFileText(null);
+      setImportFileName('');
+      setImportPin('');
+      setImportError(null);
+      setDecryptedImport(null);
+      setShowIOSGuide(false);
+    }
   }, [open]);
 
   if (!open) return null;
@@ -231,7 +247,7 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/70 backdrop-blur-md overscroll-none sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -254,7 +270,7 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 pb-safe">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           {/* Lock Now */}
           <button
             type="button"

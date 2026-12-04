@@ -71,23 +71,33 @@ export const LockScreen: React.FC<LockScreenProps> = ({
     return () => window.clearInterval(id);
   }, [lockoutUntil]);
 
+  const keyHandlersRef = React.useRef({
+    busy,
+    remainingLockSec,
+    pinLen: pin.length,
+    onDigit: (_d: string) => {},
+    onBackspace: () => {},
+    onConfirm: () => {},
+  });
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (busy || remainingLockSec > 0) return;
+      const h = keyHandlersRef.current;
+      if (h.busy || h.remainingLockSec > 0) return;
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
-        handleDigit(e.key);
+        h.onDigit(e.key);
       } else if (e.key === 'Backspace') {
         e.preventDefault();
-        handleBackspace();
-      } else if (e.key === 'Enter' && pin.length >= MIN_PIN_LEN) {
+        h.onBackspace();
+      } else if (e.key === 'Enter' && h.pinLen >= MIN_PIN_LEN) {
         e.preventDefault();
-        handleConfirm();
+        h.onConfirm();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, []);
 
   const isLockedOut = remainingLockSec > 0;
   const activeError = localError || errorMsg;
@@ -150,6 +160,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({
     }
 
     onSubmitPin(pin);
+  };
+
+  keyHandlersRef.current = {
+    busy,
+    remainingLockSec,
+    pinLen: pin.length,
+    onDigit: handleDigit,
+    onBackspace: handleBackspace,
+    onConfirm: handleConfirm,
   };
 
   const dotCount = Math.max(MIN_PIN_LEN, pin.length);

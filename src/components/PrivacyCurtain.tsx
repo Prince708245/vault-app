@@ -48,6 +48,9 @@ export const PrivacyCurtain: React.FC<PrivacyCurtainProps> = ({ active }) => {
 
   return (
     <div
+      onPointerDown={() => {
+        if (!document.hidden) setObscured(false);
+      }}
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#07080B]/96 backdrop-blur-2xl secret-area"
       aria-hidden="true"
     >

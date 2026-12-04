@@ -210,47 +210,47 @@ body::-webkit-scrollbar,
   animation: shield-unlock 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes home-slide-up {
+@keyframes home-fade-in {
   0% {
-    transform: translateY(22px);
     opacity: 0;
   }
   100% {
-    transform: translateY(0);
     opacity: 1;
   }
 }
 
 .animate-home-enter {
-  animation: home-slide-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: home-fade-in 0.24s ease-out;
 }
 
 @keyframes sheet-slide-up {
   0% {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(32px);
   }
   100% {
-    transform: translateY(0);
+    opacity: 1;
+    transform: none;
   }
 }
 
 .animate-sheet-up {
-  animation: sheet-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: sheet-slide-up 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes toast-pop {
   0% {
-    transform: translate(-50%, 14px) scale(0.95);
+    transform: translateY(12px) scale(0.96);
     opacity: 0;
   }
   100% {
-    transform: translate(-50%, 0) scale(1);
+    transform: none;
     opacity: 1;
   }
 }
 
 .animate-toast-pop {
-  animation: toast-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toast-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Hide scrollbars inside horizontal card snap carousels */

@@ -473,6 +473,32 @@ export default function App() {
   };
 
   const activeTabIndex = TAB_ITEMS.findIndex((t) => t.id === activeTab);
+  const anySheetOpen = loginSheetOpen || cardSheetOpen || settingsOpen;
+
+  useEffect(() => {
+    if (!anySheetOpen) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLoginSheetOpen(false);
+        setEditingLogin(null);
+        setCardSheetOpen(false);
+        setEditingCard(null);
+        setSettingsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [anySheetOpen]);
 
   if (booting) {
     return (
@@ -521,9 +547,9 @@ export default function App() {
             onTriggerBiometrics={handleTriggerBiometrics}
           />
         ) : (
-          <div className="animate-home-enter flex min-h-[100dvh] flex-col">
-            {/* Translucent Blurred Top Bar */}
-            <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080B]/75 backdrop-blur-xl pt-safe">
+          <div className="flex min-h-[100dvh] flex-col">
+            {/* Translucent Blurred Top Bar — sticky to true document viewport */}
+            <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080B]/85 backdrop-blur-xl pt-safe">
               <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
                 <div className="flex items-center gap-3">
                   <span className="text-xl font-bold tracking-tight text-white">Vault</span>
@@ -558,9 +584,9 @@ export default function App() {
             </header>
 
             {/* Main Content */}
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-36 sm:px-6">
-              {/* Search Bar + Add New Button */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <main className="animate-home-enter mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-40 sm:px-6">
+              {/* Search Bar + Desktop Add New Button */}
+              <div className="flex items-center gap-3">
                 <div className="relative flex flex-1 items-center">
                   <Search className="pointer-events-none absolute left-4 h-4 w-4 text-white/40" />
                   <input
@@ -593,7 +619,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={openAddForCurrentTab}
-                  className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#3DFFB5] px-5 text-sm font-bold text-[#07080B] shadow-[0_0_24px_rgba(61,255,181,0.28)] transition hover:brightness-105 active:scale-[0.97] whitespace-nowrap"
+                  className="hidden h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#3DFFB5] px-5 text-sm font-bold text-[#07080B] shadow-[0_0_24px_rgba(61,255,181,0.28)] transition hover:brightness-105 active:scale-[0.97] whitespace-nowrap sm:flex"
                 >
                   <Plus className="h-4 w-4 stroke-[2.8]" />
                   <span>Add New</span>
@@ -642,7 +668,7 @@ export default function App() {
                       const netStyle = NETWORK_STYLES[section.network];
                       return (
                         <section key={section.network} className="space-y-3">
-                          <div className="sticky top-[56px] z-20 -mx-1 flex items-center justify-between bg-[#07080B]/88 px-1 py-2 backdrop-blur-md">
+                          <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-1 flex items-center justify-between bg-[#07080B]/92 px-1 py-2 backdrop-blur-md">
                             <div className="flex items-center gap-2.5">
                               <span
                                 className="h-2.5 w-2.5 rounded-full"
@@ -691,108 +717,116 @@ export default function App() {
                 )}
               </div>
             </main>
-
-            {/* Floating Round Glowing "+" Button + Floating Pill Bottom Dock */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <div className="flex w-full max-w-md flex-col items-end gap-3">
-                <button
-                  type="button"
-                  onClick={openAddForCurrentTab}
-                  aria-label="Add new item"
-                  className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#3DFFB5] text-[#07080B] shadow-[0_0_28px_rgba(61,255,181,0.5)] transition duration-150 hover:scale-105 active:scale-90"
-                >
-                  <Plus className="h-7 w-7 stroke-[2.6]" />
-                </button>
-
-                <nav
-                  aria-label="Vault sections"
-                  className="pointer-events-auto relative grid w-full grid-cols-3 items-center rounded-full border border-white/10 bg-[#10141C]/88 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-xl"
-                >
-                  <div
-                    className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-white/[0.06] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
-                    aria-hidden="true"
-                  >
-                    <span className="absolute bottom-0.5 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#3DFFB5] shadow-[0_0_12px_#3DFFB5]" />
-                  </div>
-
-                  {TAB_ITEMS.map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveTab(tab.id);
-                          setSearchQuery('');
-                        }}
-                        className={`relative z-10 flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                          isActive ? 'text-[#3DFFB5]' : 'text-white/55 hover:text-white/85'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-            </div>
-
-            {/* Bottom Sheets */}
-            <AddEditLoginSheet
-              open={loginSheetOpen}
-              entry={editingLogin}
-              onVerifyPin={handleVerifyPin}
-              onSave={handleSaveEntry}
-              onDelete={handleDeleteEntry}
-              onClose={() => {
-                setLoginSheetOpen(false);
-                setEditingLogin(null);
-              }}
-            />
-
-            <AddEditCardSheet
-              open={cardSheetOpen}
-              card={editingCard}
-              defaultCardType={activeTab === 'debit' ? 'debit' : 'credit'}
-              onVerifyPin={handleVerifyPin}
-              onSave={handleSaveEntry}
-              onDelete={handleDeleteEntry}
-              onClose={() => {
-                setCardSheetOpen(false);
-                setEditingCard(null);
-              }}
-            />
-
-            {meta && (
-              <SettingsSheet
-                open={settingsOpen}
-                meta={meta}
-                entries={entries}
-                onClose={() => setSettingsOpen(false)}
-                onLockNow={handleLockNow}
-                onToggleBiometrics={handleToggleBiometrics}
-                onChangeMasterPin={handleChangeMasterPin}
-                onVerifyPin={handleVerifyPin}
-                onBackupCompleted={handleBackupCompleted}
-                onImportEntries={handleImportEntries}
-                onToast={showToast}
-              />
-            )}
           </div>
         )}
       </div>
 
+      {/* Fixed Viewport Overlays — rendered outside any transformed container so they ALWAYS stay pinned */}
+      {unlocked && (
+        <>
+          {/* Floating Round Glowing "+" Button + Floating Pill Bottom Dock */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="flex w-full max-w-md flex-col items-end gap-3">
+              <button
+                type="button"
+                onClick={openAddForCurrentTab}
+                aria-label="Add new item"
+                className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#3DFFB5] text-[#07080B] shadow-[0_0_28px_rgba(61,255,181,0.5)] transition duration-150 hover:scale-105 active:scale-90"
+              >
+                <Plus className="h-7 w-7 stroke-[2.6]" />
+              </button>
+
+              <nav
+                aria-label="Vault sections"
+                className="pointer-events-auto relative grid w-full grid-cols-3 items-center rounded-full border border-white/10 bg-[#10141C]/92 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+              >
+                <div
+                  className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-white/[0.06] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+                  aria-hidden="true"
+                >
+                  <span className="absolute bottom-0.5 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#3DFFB5] shadow-[0_0_12px_#3DFFB5]" />
+                </div>
+
+                {TAB_ITEMS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setSearchQuery('');
+                        window.scrollTo(0, 0);
+                      }}
+                      className={`relative z-10 flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        isActive ? 'text-[#3DFFB5]' : 'text-white/55 hover:text-white/85'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          </div>
+
+          {/* Bottom Sheets */}
+          <AddEditLoginSheet
+            open={loginSheetOpen}
+            entry={editingLogin}
+            onVerifyPin={handleVerifyPin}
+            onSave={handleSaveEntry}
+            onDelete={handleDeleteEntry}
+            onClose={() => {
+              setLoginSheetOpen(false);
+              setEditingLogin(null);
+            }}
+          />
+
+          <AddEditCardSheet
+            open={cardSheetOpen}
+            card={editingCard}
+            defaultCardType={activeTab === 'debit' ? 'debit' : 'credit'}
+            onVerifyPin={handleVerifyPin}
+            onSave={handleSaveEntry}
+            onDelete={handleDeleteEntry}
+            onClose={() => {
+              setCardSheetOpen(false);
+              setEditingCard(null);
+            }}
+          />
+
+          {meta && (
+            <SettingsSheet
+              open={settingsOpen}
+              meta={meta}
+              entries={entries}
+              onClose={() => setSettingsOpen(false)}
+              onLockNow={handleLockNow}
+              onToggleBiometrics={handleToggleBiometrics}
+              onChangeMasterPin={handleChangeMasterPin}
+              onVerifyPin={handleVerifyPin}
+              onBackupCompleted={handleBackupCompleted}
+              onImportEntries={handleImportEntries}
+              onToast={showToast}
+            />
+          )}
+        </>
+      )}
+
       {/* Bottom Glass Toast */}
       {toastMsg && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="animate-toast-pop fixed bottom-24 left-1/2 z-[70] max-w-[90vw] rounded-full border border-[#3DFFB5]/35 bg-[#0F151D]/92 px-4 py-2.5 text-center text-xs font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-        >
-          {toastMsg}
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-[70] flex justify-center px-4">
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-toast-pop max-w-[90vw] rounded-full border border-[#3DFFB5]/35 bg-[#0F151D]/92 px-4 py-2.5 text-center text-xs font-medium text-white shadow-[0_8px_30px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          >
+            {toastMsg}
+          </div>
         </div>
       )}
     </div>

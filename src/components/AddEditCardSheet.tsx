@@ -161,7 +161,7 @@ export const AddEditCardSheet: React.FC<AddEditCardSheetProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/70 backdrop-blur-md overscroll-none sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -186,7 +186,7 @@ export const AddEditCardSheet: React.FC<AddEditCardSheetProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 pb-safe">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           {isExisting && card ? (
             <div className="space-y-5 secret-area">
               {/* Read-only details — NEVER exposes real card number/expiry/CVV/PIN and has NO edit mode */}
