@@ -1,0 +1,6 @@
+{
+  "name": "Vault",
+  "description": "Personal offline encrypted vault for logins and debit/credit cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
