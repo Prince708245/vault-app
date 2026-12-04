@@ -173,14 +173,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({
       : infoMsg || 'Enter your Master PIN';
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-6 pb-8 pt-safe secret-area">
-      <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center pt-6">
+    <div className="vault-screen relative flex w-full flex-col items-center justify-between px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] secret-area">
+      <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center py-3">
         <div
-          className={`mb-5 transition-all duration-300 ${
+          className={`mb-4 transition-all duration-300 ${
             unlockingAnim ? 'animate-shield-unlock' : 'animate-vault-breathe'
           }`}
         >
-          <VaultShieldMark size={80} unlocked={unlockingAnim} />
+          <VaultShieldMark size={72} unlocked={unlockingAnim} />
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
@@ -250,9 +250,9 @@ export const LockScreen: React.FC<LockScreenProps> = ({
       </div>
 
       {/* Frosted glass 72px number pad */}
-      <div className="w-full max-w-[288px] pb-safe">
+      <div className="w-full max-w-[276px] pt-2">
         <div
-          className={`grid grid-cols-3 place-items-center gap-4 ${
+          className={`grid grid-cols-3 place-items-center gap-3 sm:gap-4 ${
             localShake ? 'animate-vault-shake' : ''
           }`}
         >
