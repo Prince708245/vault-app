@@ -9,50 +9,19 @@
   color-scheme: dark;
 }
 
-html {
-  height: 100%;
-  height: -webkit-fill-available;
-  background-color: #07080b;
-}
-
 html,
 body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
   background-color: #07080b;
   color: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
   overscroll-behavior-y: none;
-}
-
-#root {
-  min-height: 100%;
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Full-bleed viewport height that avoids iOS standalone 100dvh bottom cropping */
-.vault-screen {
-  min-height: 100vh;
-  min-height: -webkit-fill-available;
-}
-
-@media (display-mode: standalone) {
-  html,
-  body,
-  #root,
-  .vault-screen {
-    min-height: 100vh;
-  }
 }
 
 .font-vault-mono {
@@ -61,7 +30,7 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* Prevent iOS text selection and callout menu on secret / long-press areas */
+/* Prevent accidental text selection and callout menus on secret / long-press areas */
 .secret-area {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -98,7 +67,7 @@ body {
   pointer-events: none;
 }
 
-/* Safe-area spacing utilities */
+/* Universal safe-area spacing helpers (works on notched Android & iOS devices) */
 .pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -280,7 +249,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-vault-breathe,
   .animate-vault-shake,

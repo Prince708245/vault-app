@@ -476,7 +476,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="vault-screen relative flex items-center justify-center bg-[#07080B]">
+      <div className="relative flex min-h-[100dvh] items-center justify-center bg-[#07080B]">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#3DFFB5] border-t-transparent" />
       </div>
     );
@@ -484,7 +484,7 @@ export default function App() {
 
   if (bootError) {
     return (
-      <div className="vault-screen flex flex-col items-center justify-center bg-[#07080B] px-6 text-center">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#07080B] px-6 text-center">
         <p className="text-base font-semibold text-[#FF4D6A]">{bootError}</p>
         <button
           type="button"
@@ -498,13 +498,13 @@ export default function App() {
   }
 
   return (
-    <div className="vault-screen relative w-full bg-[#07080B] text-white">
-      <div className="vault-ambient fixed inset-0 z-0 h-screen w-screen" aria-hidden="true" />
-      <div className="vault-grain fixed inset-0 z-0 h-screen w-screen" aria-hidden="true" />
+    <div className="relative min-h-[100dvh] w-full bg-[#07080B] text-white">
+      <div className="vault-ambient fixed inset-0 z-0" aria-hidden="true" />
+      <div className="vault-grain fixed inset-0 z-0" aria-hidden="true" />
 
       <PrivacyCurtain active={unlocked} />
 
-      <div className="vault-screen relative z-10">
+      <div className="relative z-10 min-h-[100dvh]">
         {!unlocked ? (
           <LockScreen
             mode={meta ? 'unlock' : 'setup'}
@@ -521,7 +521,7 @@ export default function App() {
             onTriggerBiometrics={handleTriggerBiometrics}
           />
         ) : (
-          <div className="vault-screen animate-home-enter flex flex-col">
+          <div className="animate-home-enter flex min-h-[100dvh] flex-col">
             {/* Translucent Blurred Top Bar */}
             <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080B]/75 backdrop-blur-xl pt-safe">
               <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">

@@ -173,14 +173,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({
       : infoMsg || 'Enter your Master PIN';
 
   return (
-    <div className="vault-screen relative flex w-full flex-col items-center justify-between px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] secret-area">
-      <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center py-3">
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between px-6 pb-8 pt-safe secret-area">
+      <div className="flex w-full max-w-sm flex-1 flex-col items-center justify-center pt-6">
         <div
-          className={`mb-4 transition-all duration-300 ${
+          className={`mb-5 transition-all duration-300 ${
             unlockingAnim ? 'animate-shield-unlock' : 'animate-vault-breathe'
           }`}
         >
-          <VaultShieldMark size={72} unlocked={unlockingAnim} />
+          <VaultShieldMark size={76} unlocked={unlockingAnim} />
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
@@ -249,10 +249,10 @@ export const LockScreen: React.FC<LockScreenProps> = ({
         )}
       </div>
 
-      {/* Frosted glass 72px number pad */}
-      <div className="w-full max-w-[276px] pt-2">
+      {/* Frosted glass round number pad */}
+      <div className="w-full max-w-[288px] pb-safe">
         <div
-          className={`grid grid-cols-3 place-items-center gap-3 sm:gap-4 ${
+          className={`grid grid-cols-3 place-items-center gap-3.5 sm:gap-4 ${
             localShake ? 'animate-vault-shake' : ''
           }`}
         >
@@ -262,7 +262,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
               type="button"
               disabled={busy || isLockedOut}
               onClick={() => handleDigit(digit)}
-              className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-2xl font-semibold text-white backdrop-blur-md transition duration-150 hover:bg-white/[0.09] active:scale-90 active:border-[#3DFFB5]/50 active:bg-[#3DFFB5]/15 disabled:opacity-35"
+              className="flex h-[68px] w-[68px] sm:h-[72px] sm:w-[72px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-2xl font-semibold text-white backdrop-blur-md transition duration-150 hover:bg-white/[0.09] active:scale-90 active:border-[#3DFFB5]/50 active:bg-[#3DFFB5]/15 disabled:opacity-35"
             >
               {digit}
             </button>
@@ -273,7 +273,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
             aria-label="Delete digit"
             disabled={busy || isLockedOut || pin.length === 0}
             onClick={handleBackspace}
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.02] text-white/75 backdrop-blur-md transition duration-150 hover:bg-white/[0.07] active:scale-90 disabled:opacity-25"
+            className="flex h-[68px] w-[68px] sm:h-[72px] sm:w-[72px] items-center justify-center rounded-full border border-white/[0.06] bg-white/[0.02] text-white/75 backdrop-blur-md transition duration-150 hover:bg-white/[0.07] active:scale-90 disabled:opacity-25"
           >
             <Delete className="h-6 w-6" />
           </button>
@@ -282,7 +282,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
             type="button"
             disabled={busy || isLockedOut}
             onClick={() => handleDigit('0')}
-            className="flex h-[72px] w-[72px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-2xl font-semibold text-white backdrop-blur-md transition duration-150 hover:bg-white/[0.09] active:scale-90 active:border-[#3DFFB5]/50 active:bg-[#3DFFB5]/15 disabled:opacity-35"
+            className="flex h-[68px] w-[68px] sm:h-[72px] sm:w-[72px] items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-2xl font-semibold text-white backdrop-blur-md transition duration-150 hover:bg-white/[0.09] active:scale-90 active:border-[#3DFFB5]/50 active:bg-[#3DFFB5]/15 disabled:opacity-35"
           >
             0
           </button>
@@ -292,7 +292,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
             aria-label={mode === 'setup' ? 'Continue' : 'Unlock Vault'}
             disabled={busy || isLockedOut || pin.length < MIN_PIN_LEN}
             onClick={handleConfirm}
-            className={`flex h-[72px] w-[72px] items-center justify-center rounded-full border transition duration-150 active:scale-90 ${
+            className={`flex h-[68px] w-[68px] sm:h-[72px] sm:w-[72px] items-center justify-center rounded-full border transition duration-150 active:scale-90 ${
               pin.length >= MIN_PIN_LEN && !busy && !isLockedOut
                 ? 'border-[#3DFFB5]/60 bg-[#3DFFB5] text-[#07080B] shadow-[0_0_24px_rgba(61,255,181,0.45)]'
                 : 'border-white/[0.06] bg-white/[0.02] text-white/30'

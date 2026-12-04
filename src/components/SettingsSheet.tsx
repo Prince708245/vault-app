@@ -268,16 +268,16 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
             <span>Lock Vault Now</span>
           </button>
 
-          {/* In-App PWA Install */}
-          {!isInstalled && (isInstallable || isIOS) && (
+          {/* Universal In-App PWA Install (Android, iOS & Desktop; hides when already standalone) */}
+          {!isInstalled && (
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Smartphone className="h-5 w-5 shrink-0 text-[#3DFFB5]" />
                   <div>
-                    <p className="text-sm font-semibold text-white">Add to Home Screen</p>
+                    <p className="text-sm font-semibold text-white">Install App</p>
                     <p className="text-xs text-white/50">
-                      Install as a standalone offline app
+                      Add to Home Screen for offline standalone use
                     </p>
                   </div>
                 </div>
@@ -295,22 +295,35 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
                     onClick={() => setShowIOSGuide((v) => !v)}
                     className="min-h-[42px] shrink-0 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 text-xs font-semibold text-white active:scale-95"
                   >
-                    Instructions
+                    How to Add
                   </button>
                 )}
               </div>
 
-              {showIOSGuide && isIOS && (
-                <div className="mt-3 rounded-xl border border-white/[0.07] bg-black/30 p-3 text-xs leading-relaxed text-white/75">
-                  <p className="flex items-center gap-1.5 font-semibold text-white">
-                    <Share className="h-3.5 w-3.5 text-[#3DFFB5]" />
-                    <span>Safari on iPhone:</span>
-                  </p>
-                  <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-                    <li>Tap the Share button in the Safari toolbar.</li>
-                    <li>Scroll down and select &ldquo;Add to Home Screen&rdquo;.</li>
-                    <li>Tap &ldquo;Add&rdquo; to install Vault.</li>
-                  </ol>
+              {showIOSGuide && !isInstallable && (
+                <div className="mt-3 space-y-2 rounded-xl border border-white/[0.07] bg-black/30 p-3 text-xs leading-relaxed text-white/75">
+                  {isIOS ? (
+                    <>
+                      <p className="flex items-center gap-1.5 font-semibold text-white">
+                        <Share className="h-3.5 w-3.5 text-[#3DFFB5]" />
+                        <span>iOS (Safari):</span>
+                      </p>
+                      <ol className="list-decimal space-y-1 pl-4">
+                        <li>Tap the Share button in the browser toolbar.</li>
+                        <li>Scroll down and tap &ldquo;Add to Home Screen&rdquo;.</li>
+                        <li>Tap &ldquo;Add&rdquo; to install Vault.</li>
+                      </ol>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold text-white">Android / Any Browser:</p>
+                      <ol className="list-decimal space-y-1 pl-4">
+                        <li>Open the browser menu (⋮ or ⋯).</li>
+                        <li>Tap &ldquo;Install app&rdquo; or &ldquo;Add to Home screen&rdquo;.</li>
+                        <li>Confirm to install Vault as a standalone app.</li>
+                      </ol>
+                    </>
+                  )}
                 </div>
               )}
             </div>
