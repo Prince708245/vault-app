@@ -17,11 +17,26 @@ body {
   background-color: #07080b;
   color: #f8fafc;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
   overscroll-behavior-y: none;
+}
+
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .font-vault-mono {
@@ -75,32 +90,30 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 3D Credit Card Flip */
-.card-3d-scene {
+/* Cross-platform (iOS WebKit + Android Chromium) crisp card reveal animation */
+.card-flip-stage {
   perspective: 1200px;
 }
 
-.card-3d-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes card-face-enter {
+  0% {
+    opacity: 0;
+    transform: rotateY(-72deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
 }
 
-.card-3d-inner.is-flipped {
-  transform: rotateY(180deg);
+.card-face-animate {
+  animation: card-face-enter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.card-3d-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.card-3d-back {
-  transform: rotateY(180deg);
+.card-surface {
+  isolation: isolate;
+  border-radius: 1.5rem;
+  overflow: hidden;
 }
 
 /* Holographic edge + glossy diagonal shine on cards */
@@ -256,10 +269,8 @@ body {
   .animate-shield-unlock,
   .animate-home-enter,
   .animate-sheet-up,
-  .animate-toast-pop {
+  .animate-toast-pop,
+  .card-face-animate {
     animation: none !important;
-  }
-  .card-3d-inner {
-    transition-duration: 0.01ms !important;
   }
 }
