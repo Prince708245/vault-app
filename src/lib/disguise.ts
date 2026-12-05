@@ -35,6 +35,74 @@ export function generateDummyPassword(realPassword?: string): string {
   return candidates[randomInt(candidates.length)] || 'qwerty123';
 }
 
+const DUMMY_EMAILS = [
+  'alex.morgan84@mail.com',
+  'sam.carter29@inbox.org',
+  'jordan.lee19@outlook.net',
+  'chris.patel63@mail.io',
+  'taylor.reed52@postbox.org',
+  'devon.shah71@webmail.net',
+  'robin.das44@mailhub.com',
+  'casey.nair90@fastmail.org',
+  'morgan.roy35@cloudmail.net',
+  'riley.khan18@mymail.io',
+];
+
+const DUMMY_HANDLES = [
+  'alex_m84',
+  'sam.carter29',
+  'jordan_k42',
+  'chris.dev91',
+  'taylor_r55',
+  'devon_07',
+  'robin.user14',
+  'casey_id68',
+  'morgan_902',
+  'riley.acc33',
+];
+
+/**
+ * Generates a random fixed dummy username/email/phone for a login entry.
+ * NEVER derived from the real username. Matches the general look (email, phone, or handle).
+ */
+export function generateDummyUsername(realUsername?: string): string {
+  const trimmed = (realUsername || '').trim();
+  if (trimmed.includes('@')) {
+    const candidates = DUMMY_EMAILS.filter((e) => e.toLowerCase() !== trimmed.toLowerCase());
+    return candidates[randomInt(candidates.length)] || 'alex.morgan84@mail.com';
+  }
+  if (/^\+?[\d\s\-()]{7,}$/.test(trimmed)) {
+    const prefixes = ['98', '97', '96', '88', '79'];
+    let phone = prefixes[randomInt(prefixes.length)] + randomDigits(8);
+    if (phone === trimmed.replace(/\D/g, '')) {
+      phone = '98' + randomDigits(8);
+    }
+    return phone;
+  }
+  const candidates = DUMMY_HANDLES.filter((h) => h.toLowerCase() !== trimmed.toLowerCase());
+  return candidates[randomInt(candidates.length)] || 'alex_m84';
+}
+
+const DUMMY_NOTES = [
+  'Grocery list:\n- Milk, eggs, whole wheat bread\n- Coffee beans & green tea\n- Olive oil, almonds',
+  'Weekly checklist:\n- Renew gym membership\n- Service bike before weekend\n- Call internet provider',
+  'Reading list:\n- Atomic Habits\n- Deep Work\n- The Psychology of Money',
+  'Travel packing:\n- Charger & power bank\n- Earbuds, jacket, sunscreen\n- ID copy & boarding pass',
+  'Meeting reminders:\n- Review monthly budget sheet\n- Follow up on invoice #402\n- Confirm Friday schedule',
+  'Home maintenance:\n- Replace kitchen LED bulb\n- Order water filter cartridge\n- Check tire pressure',
+  'Weekend plan:\n- Morning run at 7:00 AM\n- Pick up laundry by 4 PM\n- Dinner reservation at 8 PM',
+  'Study notes:\n- Chapter 4 summary due Monday\n- Practice sample questions\n- Organize project folders',
+];
+
+/**
+ * Picks random mundane dummy note text for a secret note entry.
+ * NEVER derived from the real note content.
+ */
+export function generateDummyNoteContent(realContent?: string): string {
+  const candidates = DUMMY_NOTES.filter((n) => n !== realContent);
+  return candidates[randomInt(candidates.length)] || DUMMY_NOTES[0];
+}
+
 const NETWORK_DUMMY_PREFIXES: Record<CardNetwork, { prefix: string; length: number; cvvLen: number }> = {
   Visa: { prefix: '4000', length: 16, cvvLen: 3 },
   Mastercard: { prefix: '5100', length: 16, cvvLen: 3 },

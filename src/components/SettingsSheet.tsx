@@ -244,6 +244,8 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
     decryptedImport?.entries.filter((e) => e.kind === 'login').length ?? 0;
   const importedCardsCount =
     decryptedImport?.entries.filter((e) => e.kind === 'card').length ?? 0;
+  const importedNotesCount =
+    decryptedImport?.entries.filter((e) => e.kind === 'note').length ?? 0;
 
   return (
     <div
@@ -612,8 +614,8 @@ export const SettingsSheet: React.FC<SettingsSheetProps> = ({
                 ) : (
                   <div className="space-y-3">
                     <p className="text-xs text-[#3DFFB5]">
-                      Backup verified · {importedLoginsCount} logins and {importedCardsCount} cards
-                      found.
+                      Backup verified · {importedLoginsCount} logins, {importedCardsCount} cards,
+                      and {importedNotesCount} notes found.
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       <button

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CreditCard,
+  FileText,
   KeyRound,
   Lock,
   Plus,
@@ -10,7 +11,14 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import type { CardEntry, LoginEntry, VaultEntry, VaultMeta, VaultTab } from './types/vault';
+import type {
+  CardEntry,
+  LoginEntry,
+  NoteEntry,
+  VaultEntry,
+  VaultMeta,
+  VaultTab,
+} from './types/vault';
 import {
   PBKDF2_ITERATIONS,
   createVerificationBlob,
@@ -42,8 +50,10 @@ import { useOnlineStatus } from './hooks/usePWAInstall';
 import { LockScreen } from './components/LockScreen';
 import { LoginRow } from './components/LoginRow';
 import { CardVisual } from './components/CardVisual';
+import { NoteCard } from './components/NoteCard';
 import { AddEditLoginSheet } from './components/AddEditLoginSheet';
 import { AddEditCardSheet } from './components/AddEditCardSheet';
+import { AddEditNoteSheet } from './components/AddEditNoteSheet';
 import { SettingsSheet } from './components/SettingsSheet';
 import { PrivacyCurtain } from './components/PrivacyCurtain';
 import { EmptyShieldLineArt } from './components/VaultIcons';
@@ -54,8 +64,9 @@ const TAB_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'logins', label: 'Logins', icon: KeyRound },
-  { id: 'credit', label: 'Credit Card', icon: CreditCard },
-  { id: 'debit', label: 'Debit Card', icon: WalletCards },
+  { id: 'credit', label: 'Credit', icon: CreditCard },
+  { id: 'debit', label: 'Debit', icon: WalletCards },
+  { id: 'notes', label: 'Notes', icon: FileText },
 ];
 
 export default function App() {
@@ -80,6 +91,8 @@ export default function App() {
   const [editingLogin, setEditingLogin] = useState<LoginEntry | null>(null);
   const [cardSheetOpen, setCardSheetOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<CardEntry | null>(null);
+  const [noteSheetOpen, setNoteSheetOpen] = useState(false);
+  const [editingNote, setEditingNote] = useState<NoteEntry | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -259,9 +272,11 @@ export default function App() {
     setSearchQuery('');
     setLoginSheetOpen(false);
     setCardSheetOpen(false);
+    setNoteSheetOpen(false);
     setSettingsOpen(false);
     setEditingLogin(null);
     setEditingCard(null);
+    setEditingNote(null);
     setLockError(null);
     setLockInfo(null);
   }, []);
@@ -289,7 +304,13 @@ export default function App() {
         const filtered = prev.filter((e) => e.id !== entry.id);
         return [entry, ...filtered].sort((a, b) => b.updatedAt - a.updatedAt);
       });
-      showToast(entry.kind === 'login' ? 'Login saved' : 'Card saved');
+      showToast(
+        entry.kind === 'login'
+          ? 'Login saved'
+          : entry.kind === 'note'
+          ? 'Note saved'
+          : 'Card saved'
+      );
     },
     [showToast]
   );
@@ -436,9 +457,15 @@ export default function App() {
     return logins.filter(
       (l) =>
         l.site.toLowerCase().includes(query) ||
-        l.username.toLowerCase().includes(query) ||
+        l.dummyUsername.toLowerCase().includes(query) ||
         l.remark.toLowerCase().includes(query)
     );
+  }, [entries, query]);
+
+  const filteredNotes = useMemo(() => {
+    const notes = entries.filter((e): e is NoteEntry => e.kind === 'note');
+    if (!query) return notes;
+    return notes.filter((n) => n.name.toLowerCase().includes(query));
   }, [entries, query]);
 
   const groupedCards = useMemo(() => {
@@ -466,6 +493,9 @@ export default function App() {
     if (activeTab === 'logins') {
       setEditingLogin(null);
       setLoginSheetOpen(true);
+    } else if (activeTab === 'notes') {
+      setEditingNote(null);
+      setNoteSheetOpen(true);
     } else {
       setEditingCard(null);
       setCardSheetOpen(true);
@@ -473,7 +503,7 @@ export default function App() {
   };
 
   const activeTabIndex = TAB_ITEMS.findIndex((t) => t.id === activeTab);
-  const anySheetOpen = loginSheetOpen || cardSheetOpen || settingsOpen;
+  const anySheetOpen = loginSheetOpen || cardSheetOpen || noteSheetOpen || settingsOpen;
 
   useEffect(() => {
     if (!anySheetOpen) return;
@@ -488,6 +518,8 @@ export default function App() {
         setEditingLogin(null);
         setCardSheetOpen(false);
         setEditingCard(null);
+        setNoteSheetOpen(false);
+        setEditingNote(null);
         setSettingsOpen(false);
       }
     };
@@ -596,6 +628,8 @@ export default function App() {
                     placeholder={
                       activeTab === 'logins'
                         ? 'Search logins...'
+                        : activeTab === 'notes'
+                        ? 'Search notes...'
                         : 'Search cards by bank, holder, or network...'
                     }
                     autoComplete="off"
@@ -648,6 +682,31 @@ export default function App() {
                           onOpenDetails={(entry) => {
                             setEditingLogin(entry);
                             setLoginSheetOpen(true);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )
+                ) : activeTab === 'notes' ? (
+                  filteredNotes.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-20 text-center">
+                      <EmptyShieldLineArt />
+                      <p className="mt-4 text-sm font-medium text-white/55">
+                        {searchQuery
+                          ? 'No matching notes found.'
+                          : 'Nothing saved yet. Tap + to add.'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                      {filteredNotes.map((item) => (
+                        <NoteCard
+                          key={item.id}
+                          note={item}
+                          onCopy={handleCopy}
+                          onOpenDetails={(note) => {
+                            setEditingNote(note);
+                            setNoteSheetOpen(true);
                           }}
                         />
                       ))}
@@ -738,14 +797,14 @@ export default function App() {
 
               <nav
                 aria-label="Vault sections"
-                className="pointer-events-auto relative grid w-full grid-cols-3 items-center rounded-full border border-white/10 bg-[#10141C]/92 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-xl"
+                className="pointer-events-auto relative grid w-full grid-cols-4 items-center rounded-full border border-white/10 bg-[#10141C]/92 p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-xl"
               >
                 <div
-                  className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full bg-white/[0.06] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-white/[0.06] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
                   aria-hidden="true"
                 >
-                  <span className="absolute bottom-0.5 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#3DFFB5] shadow-[0_0_12px_#3DFFB5]" />
+                  <span className="absolute bottom-0.5 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-full bg-[#3DFFB5] shadow-[0_0_12px_#3DFFB5]" />
                 </div>
 
                 {TAB_ITEMS.map((tab) => {
@@ -760,7 +819,7 @@ export default function App() {
                         setSearchQuery('');
                         window.scrollTo(0, 0);
                       }}
-                      className={`relative z-10 flex min-h-[46px] items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      className={`relative z-10 flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-semibold transition-colors whitespace-nowrap sm:flex-row sm:gap-1.5 sm:text-xs ${
                         isActive ? 'text-[#3DFFB5]' : 'text-white/55 hover:text-white/85'
                       }`}
                     >
@@ -796,6 +855,18 @@ export default function App() {
             onClose={() => {
               setCardSheetOpen(false);
               setEditingCard(null);
+            }}
+          />
+
+          <AddEditNoteSheet
+            open={noteSheetOpen}
+            note={editingNote}
+            onVerifyPin={handleVerifyPin}
+            onSave={handleSaveEntry}
+            onDelete={handleDeleteEntry}
+            onClose={() => {
+              setNoteSheetOpen(false);
+              setEditingNote(null);
             }}
           />
 

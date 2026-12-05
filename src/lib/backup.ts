@@ -7,7 +7,12 @@ import {
   generateSalt,
 } from './crypto';
 import { detectCardNetwork, stripCardDigits } from './cards';
-import { generateDummyCardData, generateDummyPassword } from './disguise';
+import {
+  generateDummyCardData,
+  generateDummyNoteContent,
+  generateDummyPassword,
+  generateDummyUsername,
+} from './disguise';
 
 /**
  * ============================================================================
@@ -164,13 +169,26 @@ export async function decryptBackupFile(
 
   // Normalize entries so missing optional/dummy fields from future/Android exports remain safe
   const normalized: VaultEntry[] = payload.entries
-    .filter((item): item is VaultEntry => Boolean(item && item.id && (item.kind === 'login' || item.kind === 'card')))
+    .filter((item): item is VaultEntry =>
+      Boolean(item && item.id && (item.kind === 'login' || item.kind === 'card' || item.kind === 'note'))
+    )
     .map((item) => {
       if (item.kind === 'login') {
         return {
           ...item,
           remark: item.remark ?? '',
+          dummyUsername: item.dummyUsername || generateDummyUsername(item.username),
           dummyPassword: item.dummyPassword || generateDummyPassword(item.password),
+          createdAt: item.createdAt || Date.now(),
+          updatedAt: item.updatedAt || Date.now(),
+        };
+      }
+      if (item.kind === 'note') {
+        return {
+          ...item,
+          name: item.name ?? '',
+          content: item.content ?? '',
+          dummyContent: item.dummyContent || generateDummyNoteContent(item.content),
           createdAt: item.createdAt || Date.now(),
           updatedAt: item.updatedAt || Date.now(),
         };
@@ -208,6 +226,9 @@ export async function decryptBackupFile(
 function entryFingerprint(entry: VaultEntry): string {
   if (entry.kind === 'login') {
     return `login:${entry.site.trim().toLowerCase()}|${entry.username.trim().toLowerCase()}|${entry.password}`;
+  }
+  if (entry.kind === 'note') {
+    return `note:${entry.name.trim().toLowerCase()}|${entry.content}`;
   }
   return `card:${entry.cardType}|${stripCardDigits(entry.cardNumber)}|${entry.expiry.trim()}`;
 }

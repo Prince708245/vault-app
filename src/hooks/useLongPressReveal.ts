@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 
-export const LONG_PRESS_DURATION_MS = 5000;
+export const LONG_PRESS_DURATION_MS = 3000;
 export const REVEAL_PERSIST_MS = 30_000;
 const MAX_MOVE_TOLERANCE_PX = 20;
 
@@ -13,10 +13,10 @@ interface UseLongPressRevealOptions {
 }
 
 /**
- * Silent stealth 5-second press-and-hold reveal controller:
+ * Silent stealth 3-second press-and-hold reveal controller:
  * - Zero visible progress, highlight, or animation while holding.
  * - Releasing early cancels the timer silently.
- * - Once 5 seconds elapse, reveals the real values and keeps them visible
+ * - Once 3 seconds elapse, reveals the real values and keeps them visible
  *   for 30 seconds (does NOT hide on finger release), then automatically hides.
  */
 export function useLongPressReveal({

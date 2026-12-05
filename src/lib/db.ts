@@ -1,5 +1,6 @@
 import type { EncryptedRecord, VaultEntry, VaultMeta } from '../types/vault';
 import { decryptJson, encryptJson } from './crypto';
+import { generateDummyNoteContent, generateDummyUsername } from './disguise';
 
 const DB_NAME = 'vault-secure-db';
 const DB_VERSION = 1;
@@ -101,7 +102,23 @@ export async function loadDecryptedEntries(dek: CryptoKey): Promise<VaultEntry[]
   const entries: VaultEntry[] = [];
   for (const rec of records) {
     const entry = await decryptJson<VaultEntry>(dek, { iv: rec.iv, ct: rec.ct });
-    entries.push(entry);
+    if (entry.kind === 'login' && !entry.dummyUsername) {
+      const migrated: VaultEntry = {
+        ...entry,
+        dummyUsername: generateDummyUsername(entry.username),
+      };
+      await saveEncryptedEntry(dek, migrated);
+      entries.push(migrated);
+    } else if (entry.kind === 'note' && !entry.dummyContent) {
+      const migrated: VaultEntry = {
+        ...entry,
+        dummyContent: generateDummyNoteContent(entry.content),
+      };
+      await saveEncryptedEntry(dek, migrated);
+      entries.push(migrated);
+    } else {
+      entries.push(entry);
+    }
   }
   entries.sort((a, b) => b.updatedAt - a.updatedAt);
   return entries;

@@ -55,7 +55,7 @@ export const LoginRow: React.FC<LoginRowProps> = ({ entry, onCopy, onOpenDetails
         {initial}
       </div>
 
-      {/* Middle: Site name, Username (silent 5s hold target), Password */}
+      {/* Middle: Site name, Username (disguised; silent 3s hold target), Password (disguised) */}
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-[15px] font-semibold text-white">{entry.site}</h3>
 
@@ -65,9 +65,12 @@ export const LoginRow: React.FC<LoginRowProps> = ({ entry, onCopy, onOpenDetails
           onClick={(e) => e.stopPropagation()}
           className="hold-target mt-0.5 inline-flex max-w-full items-center py-0.5"
         >
-          <span className="truncate font-vault-mono text-[13px] text-white/90">
-            {entry.username}
-          </span>
+          <ScrambleText
+            text={revealed ? entry.username : entry.dummyUsername}
+            className={`truncate font-vault-mono text-[13px] transition-colors ${
+              revealed ? 'font-semibold text-[#3DFFB5]' : 'text-white/85'
+            }`}
+          />
         </div>
 
         {/* Dummy password by default; real password visible for 30s once silently revealed */}

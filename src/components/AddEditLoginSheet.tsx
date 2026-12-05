@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Trash2, X } from 'lucide-react';
 import type { LoginEntry } from '../types/vault';
-import { generateDummyPassword } from '../lib/disguise';
+import { generateDummyPassword, generateDummyUsername } from '../lib/disguise';
 import { randomId } from '../lib/crypto';
 
 interface AddEditLoginSheetProps {
@@ -79,6 +79,7 @@ export const AddEditLoginSheet: React.FC<AddEditLoginSheetProps> = ({
         username: username.trim(),
         password,
         remark: remark.trim(),
+        dummyUsername: generateDummyUsername(username.trim()),
         dummyPassword: generateDummyPassword(password),
         createdAt: now,
         updatedAt: now,
@@ -146,13 +147,15 @@ export const AddEditLoginSheet: React.FC<AddEditLoginSheetProps> = ({
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           {isExisting && entry ? (
             <div className="space-y-5 secret-area">
-              {/* Read-only details — NEVER shows real password and has NO edit mode */}
+              {/* Read-only details — NEVER shows real username or password and has NO edit mode */}
               <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
                 <p className="text-xs text-white/45">Site / App</p>
                 <p className="mt-0.5 text-base font-semibold text-white">{entry.site}</p>
 
                 <p className="mt-4 text-xs text-white/45">Username / ID</p>
-                <p className="mt-0.5 font-vault-mono text-sm text-white">{entry.username}</p>
+                <p className="mt-0.5 font-vault-mono text-sm text-white/75">
+                  {entry.dummyUsername}
+                </p>
 
                 <p className="mt-4 text-xs text-white/45">Password</p>
                 <p className="mt-0.5 font-vault-mono text-sm text-white/45">

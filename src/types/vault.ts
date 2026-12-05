@@ -1,4 +1,4 @@
-export type VaultTab = 'logins' | 'credit' | 'debit';
+export type VaultTab = 'logins' | 'credit' | 'debit' | 'notes';
 
 export type CardType = 'credit' | 'debit';
 
@@ -19,6 +19,8 @@ export interface LoginEntry {
   username: string;
   password: string;
   remark: string;
+  /** Randomly picked dummy username stored with the entry (never derived from real username). */
+  dummyUsername: string;
   /** Randomly picked dummy password stored with the entry (never derived from real password). */
   dummyPassword: string;
   createdAt: number;
@@ -46,7 +48,18 @@ export interface CardEntry {
   updatedAt: number;
 }
 
-export type VaultEntry = LoginEntry | CardEntry;
+export interface NoteEntry {
+  id: string;
+  kind: 'note';
+  name: string;
+  content: string;
+  /** Randomly picked mundane dummy note text stored encrypted with the entry. */
+  dummyContent: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type VaultEntry = LoginEntry | CardEntry | NoteEntry;
 
 export interface EncryptedBlob {
   iv: string; // base64 12-byte random IV
